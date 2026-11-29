@@ -5,8 +5,8 @@ Random.seed!(SEED)
 
 train, val, test = prepare_data()
 
-lstm_point = LSTMModel(hidden = 64, dense = 32, epochs = 30)
-lstm_gauss = LSTMModel(head = GaussianHead(), hidden = 64, dense = 32, epochs = 30)
+lstm_point = LSTMModel(hidden = 64, dense = 32, epochs = 100, dropout = 0.3)
+lstm_gauss = LSTMModel(head = GaussianHead(), hidden = 64, dense = 32, epochs = 100, dropout = 0.3)
 
 models = [
     "LSTM" => lstm_point,

@@ -23,7 +23,8 @@ společné, konkrétní síť dodává jen:
 - `network_inputs(m, data)` – vstup sítě ze standardizovaných oken,
 - `build_network(m, n_in, n_out, rng)` – síť s `n_in` vstupy a `n_out` výstupy.
 
-Podtypy musí mít pole `head, epochs, batchsize, learning_rate, seed`
+Podtypy musí mít pole `head, epochs, batchsize, learning_rate, weight_decay,
+dropout, seed`
 a `state::NetworkState`.
 """
 abstract type NetworkModel <: AbstractQuakeModel end
@@ -47,7 +48,8 @@ function fit!(m::NetworkModel, train::WindowedData; val::Union{Nothing,WindowedD
 
     val_data = val === nothing ? nothing : (network_inputs(m, val), network_targets(m, val))
     s.history, s.val_history = train_network!(s.network, m.head, (X, network_targets(m, train)), val_data;
-        epochs = m.epochs, batchsize = m.batchsize, learning_rate = m.learning_rate, rng)
+        epochs = m.epochs, batchsize = m.batchsize, learning_rate = m.learning_rate,
+        weight_decay = m.weight_decay, rng)
     return m
 end
 

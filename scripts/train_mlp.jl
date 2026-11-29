@@ -5,8 +5,8 @@ Random.seed!(SEED)
 
 train, val, test = prepare_data()
 
-mlp_point = MLP(hidden = [64, 32, 16], epochs = 30)
-mlp_gauss = MLP(head = GaussianHead(), hidden = [64, 32, 16], epochs = 30)
+mlp_point = MLP(hidden = [64, 32, 16], epochs = 100, dropout = 0.3)
+mlp_gauss = MLP(head = GaussianHead(), hidden = [64, 32, 16], epochs = 100, dropout = 0.3)
 
 models = [
     "MLP" => mlp_point,

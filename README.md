@@ -60,10 +60,10 @@ Souhrn všech modelů na testovacích datech (`results/magnitude/summary.txt`, `
 | Random Forest + nejistota | 0.317 | 0.403 | 0.205 | – | 0.777 |
 | Gaussovský proces (GP) | 0.314 | 0.402 | 0.314 | – | – |
 | GP + nejistota | 0.314 | 0.402 | 0.218 | 0.515 | 0.949 |
-| MLP | 0.308 | 0.404 | 0.308 | – | – |
-| MLP + nejistota | 0.315 | 0.406 | 0.220 | 0.540 | 0.937 |
-| LSTM | **0.307** | 0.397 | 0.307 | – | – |
-| LSTM + nejistota | 0.313 | 0.399 | 0.215 | **0.500** | 0.942 |
+| MLP | 0.307 | 0.399 | 0.307 | – | – |
+| MLP + nejistota | 0.306 | 0.397 | 0.212 | 0.505 | 0.933 |
+| LSTM | 0.307 | 0.397 | 0.307 | – | – |
+| LSTM + nejistota | **0.304** | **0.396** | 0.211 | **0.494** | 0.937 |
 
 ![Souhrn modelů](figures/magnitude/summary.png)
 
@@ -76,7 +76,7 @@ Souhrn všech modelů na testovacích datech (`results/magnitude/summary.txt`, `
   zbytečně široké (97 %).
 - **Žádný model nepřekonal baseline.** Nejnižší CRPS má rozdělení magnitud
   z trénovacích dat, které vstupní okno vůbec nepoužívá. Rozdíly v MAE mezi
-  modely jsou v řádu tisícin. Z předchozích událostí se tedy modely nenaučily
+  modely jsou v řádu setin. Z předchozích událostí se tedy modely nenaučily
   nic, co by predikci magnituda zlepšilo. Vysvětluje to Gutenbergův–Richterův zákon.
 
 #### Gutenbergův–Richterův zákon
@@ -132,15 +132,15 @@ v klidném období jsou rozestupy dlouhé.
 | Random Forest + nejistota | **0.693** | **0.841** | **0.471** | – | 0.788 |
 | Gaussovský proces (GP) | 0.740 | 0.886 | 0.740 | – | – |
 | GP + nejistota | 0.740 | 0.886 | 0.511 | 1.353 | 0.866 |
-| MLP | 0.715 | 0.871 | 0.715 | – | – |
-| MLP + nejistota | 0.736 | 0.876 | 0.508 | 1.362 | 0.871 |
-| LSTM | 0.713 | 0.866 | 0.713 | – | – |
-| LSTM + nejistota | 0.758 | 0.894 | 0.516 | **1.294** | 0.908 |
+| MLP | 0.716 | 0.860 | 0.716 | – | – |
+| MLP + nejistota | 0.717 | 0.863 | 0.494 | **1.262** | 0.889 |
+| LSTM | 0.704 | 0.856 | 0.704 | – | – |
+| LSTM + nejistota | 0.718 | 0.865 | 0.493 | 1.274 | 0.909 |
 
 ![Souhrn modelů – čas do další události](figures/time_to_next/summary.png)
 
 - **Všechny modely překonaly baseline.** Random Forest snížil MAE o 15 %
-  a CRPS o 16 %, ostatní modely o 8–13 %.
+  a CRPS o 16 %, sítě CRPS o 12 % a GP o 9 %.
 - **Modely poznají sérii dotřesů.** Během ní predikce klesne téměř na nulu
   (další událost do několika hodin), v klidném období se vrací k průměru
   (viz `figures/time_to_next/random_forest.png`).
@@ -174,6 +174,25 @@ je šum. Varianta s vlastní délkovou škálou pro každý příznak (`ard = tr
 se trénuje asi 9 minut místo 10 sekund a na validačních datech vychází mírně
 hůř, proto je výchozí jedna společná škála. Přesný GP má složitost O(n³),
 na ~2 600 trénovacích oknech to ještě nevadí.
+
+**Regularizace sítí.** Sítě mají přes 5 000 parametrů na ~2 600 trénovacích oken,
+takže se bez regularizace rychle přeučí: u magnituda validační NLL rostla už od
+5. epochy a MLP vycházelo hůř než konstantní normální rozdělení (val NLL 0.54
+proti 0.50). Na validačních datech jsem porovnal weight decay (AdamW), dropout,
+menší sítě a delší trénink. Pomohl jen **dropout 0.3** spolu s delším tréninkem
+(až 100 epoch, váhy se berou z epochy s nejnižší validační loss). Weight decay
+neměl měřitelný vliv. Gradient se navíc ořezává na normu 1, což odstranilo
+skoky trénovací loss u LSTM. Na čase do další události klesla testová CRPS
+u MLP z 0.508 na 0.494 a u LSTM z 0.516 na 0.493.
+
+Trénovací loss zůstává výrazně nižší než validační i po regularizaci. Částečně
+jde o přeučení, hlavně ale o rozdíl mezi obdobími: trénovací část obsahuje sérii
+dotřesů po Tóhoku 2011 (26 % trénovacích oken), validační a testovací období jsou
+klidnější (viz notebook, oddíl 9). Absolutní hodnota NLL sama o sobě nic neříká,
+je potřeba ji srovnat s konstantním normálním rozdělením (průměr a rozptyl
+trénovacích dat). To má v tabulkách výše NLL 0.50 u magnituda a 1.39 u času.
+Loss v grafech tréninku je počítaná na standardizovaném cíli a bez konstanty
+log √(2π), proto má jinou stupnici než sloupec NLL.
 
 **MLP**
 
@@ -250,8 +269,26 @@ Uloženou síť lze obnovit takto (hyperparametry musí odpovídat tréninku):
 ```julia
 using EarthquakePredictionJapan, JLD2
 saved = load("models/magnitude/lstm.jld2", "gauss_model")
-model = load_state!(LSTMModel(head = GaussianHead(), hidden = 64, dense = 32), saved)
+model = load_state!(LSTMModel(head = GaussianHead(), hidden = 64, dense = 32, dropout = 0.3), saved)
 ```
+
+## Průzkum dat (Jupyter notebook)
+
+`notebooks/data_analysis.ipynb` prochází katalog a zdůvodňuje volby projektu:
+výřez a příznaky, práh M > 5.0, Gutenbergův–Richterův zákon, shlukování a Omoriho
+zákon, volbu okna k = 10 a chronologické dělení. Notebook je uložený i s výstupy,
+takže jde číst rovnou na GitHubu.
+
+Spuštění (Julia kernel přes IJulia, notebook má vlastní prostředí `notebooks/`):
+
+```bash
+julia --project=notebooks -e 'using Pkg; Pkg.instantiate(); using IJulia; installkernel("Julia", "--project=@.")'
+jupyter lab notebooks/data_analysis.ipynb      # nebo: julia --project=notebooks -e 'using IJulia; notebook(dir="notebooks")'
+```
+
+Zdrojem notebooku je `notebooks/build_notebook.py` (lepší diff v gitu). Po jeho
+úpravě: `python3 notebooks/build_notebook.py` a pak
+`jupyter nbconvert --to notebook --execute --inplace notebooks/data_analysis.ipynb`.
 
 ## Použití z REPL
 
@@ -323,6 +360,9 @@ Součástí testů je kontrola kvality balíčku pomocí [Aqua.jl](https://githu
 ├── figures/
 │   ├── magnitude/               random_forest, gp, mlp, lstm a summary.png
 │   └── time_to_next/            totéž pro čas do další události
+├── notebooks/                   vlastní Project.toml (IJulia, CairoMakie, StatsBase)
+│   ├── data_analysis.ipynb      průzkum dat a zdůvodnění voleb projektu
+│   └── build_notebook.py        zdroj notebooku
 ├── test/                        vlastní Project.toml
 │   ├── runtests.jl
 │   ├── test_data.jl

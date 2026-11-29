@@ -1,13 +1,19 @@
 """
-    train_network!(network, head, train, val; epochs, batchsize, learning_rate, rng)
+    train_network!(network, head, train, val; epochs, batchsize, learning_rate,
+                   weight_decay = 0, clip_norm = 1, rng)
 
-Společná trénovací smyčka pro neuronové sítě.
+Společná trénovací smyčka pro neuronové sítě. Optimalizátor je AdamW
+(Adam s oddělenou L2 regularizací vah `weight_decay`, s nulou je to obyčejný
+Adam), gradient se před krokem ořízne na normu `clip_norm`. Na konci se
+obnoví váhy z epochy s nejnižší validační loss (early stopping).
 """
 function train_network!(network, head::AbstractHead, train, val;
-    epochs::Integer, batchsize::Integer, learning_rate::Real, rng::AbstractRNG)
+    epochs::Integer, batchsize::Integer, learning_rate::Real, rng::AbstractRNG,
+    weight_decay::Real = 0, clip_norm::Real = 1)
 
     X, y = train
-    opt_state = Flux.setup(Flux.Adam(learning_rate), network)
+    rule = Flux.OptimiserChain(Flux.ClipNorm(clip_norm), Flux.AdamW(; eta = learning_rate, lambda = weight_decay))
+    opt_state = Flux.setup(rule, network)
     loader = Flux.DataLoader((X, y); batchsize, shuffle = true, rng)
 
     history = Float64[]
