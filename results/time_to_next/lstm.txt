@@ -1,0 +1,10 @@
+
+Validační data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+LSTM                        0.721         0.874         0.721         –             –             
+LSTM + nejistota            0.760         0.903         0.523         1.322         0.915         
+
+Testovací data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+LSTM                        0.713         0.866         0.713         –             –             
+LSTM + nejistota            0.758         0.894         0.516         1.294         0.908         

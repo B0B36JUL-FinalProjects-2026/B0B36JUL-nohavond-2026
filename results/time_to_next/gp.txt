@@ -1,0 +1,10 @@
+
+Validační data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Gaussovský proces (GP)      0.755         0.912         0.755         –             –             
+GP + nejistota              0.755         0.912         0.528         1.369         0.853         
+
+Testovací data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Gaussovský proces (GP)      0.740         0.886         0.740         –             –             
+GP + nejistota              0.740         0.886         0.511         1.353         0.866         

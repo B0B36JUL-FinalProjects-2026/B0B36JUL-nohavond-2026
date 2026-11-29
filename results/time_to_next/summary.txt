@@ -1,0 +1,26 @@
+
+Validační data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Baseline (průměr)           0.817         0.968         0.817         –             –             
+Baseline (rozdělení)        0.818         0.969         0.572         –             0.887         
+Random Forest               0.714         0.861         0.714         –             –             
+Random Forest + nejistota   0.714         0.861         0.494         –             0.767         
+Gaussovský proces (GP)      0.755         0.912         0.755         –             –             
+GP + nejistota              0.755         0.912         0.528         1.369         0.853         
+MLP                         0.737         0.886         0.737         –             –             
+MLP + nejistota             0.753         0.898         0.522         1.370         0.878         
+LSTM                        0.721         0.874         0.721         –             –             
+LSTM + nejistota            0.760         0.903         0.523         1.322         0.915         
+
+Testovací data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Baseline (průměr)           0.820         0.970         0.820         –             –             
+Baseline (rozdělení)        0.820         0.971         0.561         –             0.895         
+Random Forest               0.693         0.841         0.693         –             –             
+Random Forest + nejistota   0.693         0.841         0.471         –             0.788         
+Gaussovský proces (GP)      0.740         0.886         0.740         –             –             
+GP + nejistota              0.740         0.886         0.511         1.353         0.866         
+MLP                         0.715         0.871         0.715         –             –             
+MLP + nejistota             0.736         0.876         0.508         1.362         0.871         
+LSTM                        0.713         0.866         0.713         –             –             
+LSTM + nejistota            0.758         0.894         0.516         1.294         0.908         

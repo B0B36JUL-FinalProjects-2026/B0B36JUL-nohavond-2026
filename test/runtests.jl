@@ -8,6 +8,8 @@ using Dates
     include("test_models.jl")
 
     @testset "Aqua" begin
-        Aqua.test_all(EarthquakePredictionJapan)
+        # PDMats je v závislostech jen kvůli horní mezi verze: novější PDMats
+        # definuje ldiv!, které je nejednoznačné s metodou v GaussianProcesses.jl.
+        Aqua.test_all(EarthquakePredictionJapan; stale_deps = (ignore = [:PDMats],))
     end
 end

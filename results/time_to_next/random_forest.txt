@@ -1,0 +1,10 @@
+
+Validační data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Random Forest               0.714         0.861         0.714         –             –             
+Random Forest + nejistota   0.714         0.861         0.494         –             0.767         
+
+Testovací data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Random Forest               0.693         0.841         0.693         –             –             
+Random Forest + nejistota   0.693         0.841         0.471         –             0.788         

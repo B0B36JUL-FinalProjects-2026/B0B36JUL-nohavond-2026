@@ -6,13 +6,35 @@ using Random
 const SEED = 42
 const K = 10
 const INTERVAL = 0.9
-const MODELS_DIR = normpath(joinpath(@__DIR__, "..", "models"))
-const FIGURES_DIR = normpath(joinpath(@__DIR__, "..", "figures"))
-const RESULTS_DIR = normpath(joinpath(@__DIR__, "..", "results"))
 const METRICS = [MAE(), RMSE(), CRPS(), NLL(), Coverage(INTERVAL)]
 
-function prepare_data(; k = K)
-    windows = make_windows(load_catalog(); k)
+# Cíl predikce se volí argumentem skriptu, např.
+#   julia --project=scripts scripts/train_gp.jl time_to_next
+# Bez argumentu se predikuje magnitudo.
+const TARGETS = Dict(target_name(t) => t for t in (Magnitude(), TimeToNext()))
+
+function parse_target(args)
+    isempty(args) && return Magnitude()
+    name = lowercase(first(args))
+    name == "time" && return TimeToNext()
+    haskey(TARGETS, name) ||
+        error("Neznámý cíl \"$name\", možnosti: $(join(sort(collect(keys(TARGETS))), ", ")).")
+    return TARGETS[name]
+end
+
+const TARGET = parse_target(ARGS)
+const TARGET_LABEL = target_label(TARGET)
+
+# Výstupy každého cíle mají vlastní podsložku, např. results/time_to_next/.
+output_dir(kind) = normpath(joinpath(@__DIR__, "..", kind, target_name(TARGET)))
+const MODELS_DIR = output_dir("models")
+const FIGURES_DIR = output_dir("figures")
+const RESULTS_DIR = output_dir("results")
+
+println("Cíl predikce: $(target_name(TARGET)) ($TARGET_LABEL)")
+
+function prepare_data(; k = K, target = TARGET)
+    windows = make_windows(load_catalog(); k, target)
     parts = chronological_split(windows)
     train, val, test = parts.train, parts.val, parts.test
     println("Okna: train $(length(train)), val $(length(val)), test $(length(test))")
@@ -56,5 +78,5 @@ saved_form(m::AbstractQuakeModel) = m
 function save_models(run_name; models...)
     mkpath(MODELS_DIR)
     file = joinpath(MODELS_DIR, "$run_name.jld2")
-    jldsave(file; k = K, (name => saved_form(m) for (name, m) in models)...)
+    jldsave(file; k = K, target = target_name(TARGET), (name => saved_form(m) for (name, m) in models)...)
 end

@@ -41,6 +41,15 @@ end
     @test size(flatten_windows(w)) == (10, 2)
     @test_throws ArgumentError make_windows(df; k = 4)
 
+    # Čas do další události: log1p dní mezi událostmi i-1 a i, tj. stejná hodnota
+    # jako příznak log_dt_days následující události.
+    wt = make_windows(df; k = 2, target = TimeToNext())
+    @test wt.X == w.X
+    dt_days = Dates.value.(diff(df.time)) ./ 86_400_000
+    @test wt.y ≈ log1p.(dt_days[2:3])
+    @test make_windows(df; k = 2, target = Magnitude()).y == w.y
+    @test target_name.((Magnitude(), TimeToNext())) == ("magnitude", "time_to_next")
+
     z = fit_standardizer(w)(w)
     @test isapprox(sum(z.X; dims = (2, 3)), zeros(5, 1, 1); atol = 1e-10)
     @test z.y == w.y

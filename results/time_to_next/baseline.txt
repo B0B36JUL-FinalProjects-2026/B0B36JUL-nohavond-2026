@@ -1,0 +1,10 @@
+
+Validační data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Baseline (průměr)           0.817         0.968         0.817         –             –             
+Baseline (rozdělení)        0.818         0.969         0.572         –             0.887         
+
+Testovací data
+Model                       MAE           RMSE          CRPS          NLL           Pokrytí 90 %  
+Baseline (průměr)           0.820         0.970         0.820         –             –             
+Baseline (rozdělení)        0.820         0.971         0.561         –             0.895         

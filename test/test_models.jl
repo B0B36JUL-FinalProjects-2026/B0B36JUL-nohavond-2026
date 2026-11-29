@@ -39,9 +39,23 @@ end
     @test predict(restored, test).σ == p.σ
 end
 
+@testset "GaussianProcessModel" begin
+    train, test = synthetic_windows(64), synthetic_windows(16)
+    @test_throws ErrorException predict(GaussianProcessModel(), test)
+
+    gp = fit!(GaussianProcessModel(; iterations = 10), train)
+    p = predict(gp, test)
+    @test p isa GaussianPrediction
+    @test length(p.μ) == length(test)
+    @test all(>(0), p.σ)
+
+    point_gp = fit!(GaussianProcessModel(; head = PointHead(), ard = true, iterations = 10), train)
+    @test predict(point_gp, test) isa PointPrediction
+end
+
 @testset "Jednotné fit!" begin
     train, val = synthetic_windows(64), synthetic_windows(16)
-    for model in (MeanBaseline(), RandomForest(; n_trees = 5), MLP(; hidden = [4], epochs = 1, batchsize = 16))
+    for model in (MeanBaseline(), RandomForest(; n_trees = 5), GaussianProcessModel(; iterations = 5), MLP(; hidden = [4], epochs = 1, batchsize = 16))
         @test fit!(model, train; val) === model
         @test length(predict(model, val)) == length(val)
     end

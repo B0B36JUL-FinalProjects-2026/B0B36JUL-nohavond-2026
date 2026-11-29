@@ -1,13 +1,14 @@
-# Souhrn všech modelů z uložených predikcí v results/*.jld2.
-# Nejdřív je potřeba spustit trénovací skripty train_*.jl.
+# Souhrn všech modelů z uložených predikcí v results/<cíl>/*.jld2.
+# Nejdřív je potřeba spustit trénovací skripty train_*.jl se stejným cílem,
+# např. `julia --project=scripts scripts/compare.jl time_to_next`.
 
 include("common.jl")
 include("plots.jl")
 
-const RUNS = ["baseline", "random_forest", "mlp", "lstm"]
+const RUNS = ["baseline", "random_forest", "gp", "mlp", "lstm"]
 const LEVELS = 0.1:0.1:0.9
 # Kategorické barvy v pevném pořadí (pravděpodobnostní modely v pořadí RUNS).
-const SERIES_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
+const SERIES_COLORS = ["#2a78d6", "#eb6834", "#8e5bd6", "#1baf7a", "#eda100"]
 
 function load_runs(runs)
     names = String[]
@@ -16,7 +17,7 @@ function load_runs(runs)
     for run in runs
         file = joinpath(RESULTS_DIR, "$run.jld2")
         if !isfile(file)
-            @warn "Chybí $file, přeskakuji (spusť scripts/train_$run.jl)."
+            @warn "Chybí $file, přeskakuji (spusť scripts/train_$run.jl $(target_name(TARGET)))."
             continue
         end
         r = load(file)
