@@ -3,8 +3,6 @@
                 batchsize = 256, learning_rate = 1e-3, weight_decay = 0, dropout = 0, seed = 42)
 
 Rekurentní síť (Flux.jl) nad standardizovanými okny ve tvaru `5 × k × n`.
-Skryté stavy LSTM ze všech časových kroků spojí [`TemporalAttention`](@ref),
-výsledek projde plně propojenými vrstvami.
 
 - `weight_decay`: L2 regularizace vah (AdamW), `dropout`: pravděpodobnost
   vynulování neuronu ve skrytých plně propojených vrstvách při tréninku,

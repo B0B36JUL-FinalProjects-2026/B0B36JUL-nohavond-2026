@@ -66,8 +66,7 @@ network_state(m::NetworkModel) = m.state.network === nothing ? "nenatrénovaný"
 
 Vše, co je potřeba k obnovení natrénovaného modelu, jen z obyčejných polí
 a čísel: `Flux.state` sítě, počet vstupů, parametry standardizace a škálování
-cíle. Na rozdíl od uložení celé struktury modelu se uložený soubor nerozbije
-při změně definic typů v balíčku.
+cíle.
 """
 function model_state(m::NetworkModel)
     s = m.state

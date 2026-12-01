@@ -5,7 +5,7 @@
 Společná trénovací smyčka pro neuronové sítě. Optimalizátor je AdamW
 (Adam s oddělenou L2 regularizací vah `weight_decay`, s nulou je to obyčejný
 Adam), gradient se před krokem ořízne na normu `clip_norm`. Na konci se
-obnoví váhy z epochy s nejnižší validační loss (early stopping).
+obnoví váhy z epochy s nejnižší validační loss.
 """
 function train_network!(network, head::AbstractHead, train, val;
     epochs::Integer, batchsize::Integer, learning_rate::Real, rng::AbstractRNG,

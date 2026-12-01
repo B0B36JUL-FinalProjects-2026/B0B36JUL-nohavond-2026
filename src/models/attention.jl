@@ -1,7 +1,7 @@
 """
     TemporalAttention(hidden; init = Flux.glorot_uniform)
 
-Pozornost přes časové kroky. Pro každý skrytý stav LSTM spočítá skóre,
+Attention přes časové kroky. Pro každý skrytý stav LSTM spočítá skóre,
 `softmax` přes čas z nich udělá váhy a výstupem je vážený součet stavů.
 
 Vstup `hidden × délka × batch`, výstup `hidden × batch`.
@@ -18,7 +18,7 @@ TemporalAttention(hidden::Integer; init = Flux.glorot_uniform) =
 """
     attention_weights(a::TemporalAttention, h) -> Matrix
 
-Váhy časových kroků ve tvaru `délka × batch` (každý sloupec má součet 1).
+Váhy časových kroků ve tvaru `délka × batch`.
 """
 attention_weights(a::TemporalAttention, h::AbstractArray{<:Real,3}) =
     dropdims(Flux.softmax(a.score(h); dims = 2); dims = 1)
