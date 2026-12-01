@@ -70,8 +70,7 @@ function save_results(models, val, test, run_name)
         val_y = val.y, test_y = test.y)
 end
 
-# Neuronové sítě se ukládají jen jako Flux.state a parametry škálování
-# (viz model_state), ostatní modely celé.
+
 saved_form(m::NetworkModel) = model_state(m)
 saved_form(m::AbstractQuakeModel) = m
 

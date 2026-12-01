@@ -1,6 +1,3 @@
-# Stáhne katalog zemětřesení USGS pro oblast Japonska.
-# Spouští se z kořene repozitáře: julia --project=. scripts/download_data.jl
-
 using Downloads
 using CSV
 using DataFrames
@@ -12,7 +9,7 @@ const API_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 # aby šlo s hranicí experimentovat bez nového stahování.
 const MIN_MAGNITUDE = 4.5
 
-# Pevné období (celé roky), aby každé stažení dávalo stejná data.
+# Pevné období 
 const FIRST_YEAR = 1990
 const LAST_YEAR = 2025
 

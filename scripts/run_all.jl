@@ -3,8 +3,6 @@
 #   julia --project=scripts scripts/run_all.jl                 # oba cíle
 #   julia --project=scripts scripts/run_all.jl time_to_next    # jen jeden cíl
 #
-# Každý skript běží v samostatném procesu Julie, protože definuje vlastní
-# konstanty a v jedné session by se navzájem přepisovaly.
 
 const SCRIPTS = ["train_baseline.jl", "train_forest.jl", "train_gp.jl",
     "train_mlp.jl", "train_lstm.jl", "compare.jl"]
